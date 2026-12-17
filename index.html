@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F5132" />
+  <title>حلقات مسجد الفجير - سيئون - حي القرن</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://accounts.google.com/gsi/client"></script>
+  <script defer src="./config.js"></script>
+  <script defer src="./data/seiyun-jaidi.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+
+<body>
+  <!-- الشريط العلوي واسم التطبيق -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" id="brandSecretTrigger" title="حلقات مسجد الفجير - سيئون - حي القرن">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F6E7B4" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2c-3.5 3-6 6-6 9.5V20h12v-8.5C18 8 15.5 5 12 2z" />
+            <path d="M9.5 20v-4a2.5 2.5 0 0 1 5 0v4" />
+            <path d="M4 20h16" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">حلقات مسجد الفجير - سيئون - حي القرن</div>
+          <div class="brand-subtitle">القرآن الكريم • المحاضرات • الأنشطة • مواقيت سيئون</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="adminPortalBtn" type="button" onclick="window.App.openAdminModal()"
+          title="لوحة التحكم">
+          🛡️ لوحة التحكم
+        </button>
+        <button class="icon-btn" id="soundToggleBtn" type="button" title="تفعيل صوت الأذان والإقامة">
+          🔔 <span id="soundToggleLabel">تفعيل التنبيه</span>
+        </button>
+        <button class="icon-btn" id="installPwaBtn" type="button" style="display:none;">
+          📲 تثبيت التطبيق
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" type="button" title="تبديل المظهر">
+          🌙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- الشريط الحي في الأعلى: العد التنازلي للأذان والإقامة -->
+  <section class="live-prayer-bar" aria-label="العد التنازلي للأذان والإقامة">
+    <div class="live-bar-inner">
+      <div class="live-date-box">
+        <div class="live-date-hijri" id="liveHijriDate">...</div>
+        <div class="live-date-meta" id="liveGregAndStar">سيئون • جدول الجعيدي</div>
+      </div>
+
+      <div class="countdown-pill adhan-pill">
+        <div>
+          <span class="countdown-label">باقي على الأذان القادم</span>
+          <span class="countdown-prayer" id="nextAdhanLabel">...</span>
+        </div>
+        <div class="countdown-timer" id="nextAdhanTimer">--:--:--</div>
+      </div>
+
+      <div class="countdown-pill iqamah-pill">
+        <div>
+          <span class="countdown-label">باقي على الإقامة</span>
+          <span class="countdown-prayer" id="nextIqamahLabel">...</span>
+        </div>
+        <div class="countdown-timer" id="nextIqamahTimer">--:--:--</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- منطقة عرض الصفحات -->
+  <main class="container">
+    <!-- الصفحة الرئيسية -->
+    <section id="view-home">
+      <div class="home-hero">
+        <div>
+          <h2>أهلاً بكم في رحاب حلقات مسجد الفجير</h2>
+          <p>شاهد المحاضرات، تابع أنشطة الحلقات، وتابع مواقيت الأذان والإقامة بتوقيت سيئون وحمل ما تشاء لجهازك.</p>
+        </div>
+        <button class="btn btn-primary" type="button" onclick="window.App.navigate('prayers')">
+          🕌 جدول مواقيت سيئون اليوم
+        </button>
+      </div>
+
+      <div class="home-grid">
+        <button class="nav-card" type="button" onclick="window.App.navigate('audio')">
+          <span class="nav-badge" id="badge-audio">0</span>
+          <div class="nav-card-icon">🎧</div>
+          <h3>محاضرات صوتية</h3>
+          <p>استمع وحمّل الدروس والمحاضرات إلى ملفات الصوت والموسيقى</p>
+        </button>
+
+        <button class="nav-card" type="button" onclick="window.App.navigate('video')">
+          <span class="nav-badge" id="badge-video">0</span>
+          <div class="nav-card-icon">🎬</div>
+          <h3>محاضرات فيديو</h3>
+          <p>مشاهدة المحاضرات المرئية بجودة عالية وإمكانية الحفظ بالمعرض</p>
+        </button>
+
+        <button class="nav-card" type="button" onclick="window.App.navigate('activity-video')">
+          <span class="nav-badge" id="badge-activity-video">0</span>
+          <div class="nav-card-icon">📹</div>
+          <h3>فيديو إلى نشاط</h3>
+          <p>تغطية وتوثيق مرئي لأنشطة حلقات مسجد الفجير ومناسباته</p>
+        </button>
+
+        <button class="nav-card" type="button" onclick="window.App.navigate('activity-photo')">
+          <span class="nav-badge" id="badge-activity-photo">0</span>
+          <div class="nav-card-icon">🖼️</div>
+          <h3>صور إلى نشاط</h3>
+          <p>معرض صور الأنشطة والتكريمات مع التحميل المباشر للمعرض</p>
+        </button>
+
+        <button class="nav-card" type="button" onclick="window.App.navigate('calendar')">
+          <span class="nav-badge">هجري / ميلادي</span>
+          <div class="nav-card-icon">📅</div>
+          <h3>التقويم الهجري والميلادي</h3>
+          <p>تصفح الأشهر الهجرية والميلادية ومواقيت أي يوم في سيئون</p>
+        </button>
+
+        <button class="nav-card" type="button" onclick="window.App.navigate('prayers')">
+          <span class="nav-badge">جدول الجعيدي</span>
+          <div class="nav-card-icon">🕌</div>
+          <h3>مواقيت الأذان والإقامة</h3>
+          <p>الصلوات الخمس، أوقات الإقامة، المؤذنين والمقيمين بتوقيت سيئون</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- صفحة المحاضرات الصوتية -->
+    <section id="view-audio" class="hidden">
+      <div class="view-header">
+        <button class="back-btn" type="button" onclick="window.App.navigate('home')">→ العودة للرئيسية</button>
+        <h2>🎧 المحاضرات الصوتية</h2>
+        <input class="search-input" type="search" id="search-audio" placeholder="ابحث في المحاضرات الصوتية..."
+          oninput="window.App.renderMedia()" />
+      </div>
+      <div class="audio-list" id="list-audio"></div>
+    </section>
+
+    <!-- صفحة محاضرات الفيديو -->
+    <section id="view-video" class="hidden">
+      <div class="view-header">
+        <button class="back-btn" type="button" onclick="window.App.navigate('home')">→ العودة للرئيسية</button>
+        <h2>🎬 محاضرات الفيديو</h2>
+        <input class="search-input" type="search" id="search-video" placeholder="ابحث في محاضرات الفيديو..."
+          oninput="window.App.renderMedia()" />
+      </div>
+      <div class="video-grid" id="list-video"></div>
+    </section>
+
+    <!-- صفحة فيديو إلى نشاط -->
+    <section id="view-activity-video" class="hidden">
+      <div class="view-header">
+        <button class="back-btn" type="button" onclick="window.App.navigate('home')">→ العودة للرئيسية</button>
+        <h2>📹 فيديو إلى نشاط</h2>
+        <input class="search-input" type="search" id="search-activity-video" placeholder="ابحث في فيديوهات الأنشطة..."
+          oninput="window.App.renderMedia()" />
+      </div>
+      <div class="video-grid" id="list-activity-video"></div>
+    </section>
+
+    <!-- صفحة صور إلى نشاط -->
+    <section id="view-activity-photo" class="hidden">
+      <div class="view-header">
+        <button class="back-btn" type="button" onclick="window.App.navigate('home')">→ العودة للرئيسية</button>
+        <h2>🖼️ صور إلى نشاط</h2>
+        <input class="search-input" type="search" id="search-activity-photo" placeholder="ابحث في صور الأنشطة..."
+          oninput="window.App.renderMedia()" />
+      </div>
+      <div class="photo-grid" id="list-activity-photo"></div>
+    </section>
+
+    <!-- صفحة التقويم الهجري والميلادي -->
+    <section id="view-calendar" class="hidden">
+      <div class="view-header">
+        <button class="back-btn" type="button" onclick="window.App.navigate('home')">→ العودة للرئيسية</button>
+        <h2>📅 التقويم الهجري والميلادي</h2>
+        <div></div>
+      </div>
+
+      <div class="calendar-card">
+        <div class="calendar-nav">
+          <button class="btn btn-outline" type="button" onclick="window.App.shiftCalendarMonth(-1)">الشهر
+            السابق</button>
+          <div style="text-align:center;">
+            <div id="calMonthTitle" style="font-weight:800;font-size:1.1rem;color:var(--primary);"></div>
+            <div id="calHijriMonthSubtitle" style="font-size:0.86rem;color:var(--text-muted);"></div>
+          </div>
+          <button class="btn btn-outline" type="button" onclick="window.App.shiftCalendarMonth(1)">الشهر التالي</button>
+        </div>
+
+        <div class="calendar-weekdays">
+          <div>الأحد</div>
+          <div>الإثنين</div>
+          <div>الثلاثاء</div>
+          <div>الأربعاء</div>
+          <div>الخميس</div>
+          <div>الجمعة</div>
+          <div>السبت</div>
+        </div>
+        <div class="calendar-days" id="calendarGrid"></div>
+        <div id="calendarDayPrayers" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);"></div>
+      </div>
+    </section>
+
+    <!-- صفحة مواقيت الأذان والإقامة -->
+    <section id="view-prayers" class="hidden">
+      <div class="view-header">
+        <button class="back-btn" type="button" onclick="window.App.navigate('home')">→ العودة للرئيسية</button>
+        <h2>🕌 مواقيت الأذان والإقامة - سيئون (جدول الجعيدي)</h2>
+        <div class="item-actions">
+          <button class="btn btn-outline" type="button" onclick="window.App.triggerPrayerAlert('adhan', 'تجريبي')">🔊
+            تجربة صوت الأذان</button>
+          <button class="btn btn-accent" type="button" onclick="window.App.triggerPrayerAlert('iqamah', 'تجريبي')">🔔
+            تجربة تنبيه الإقامة</button>
+        </div>
+      </div>
+      <div class="prayer-table-grid" id="prayerCardsGrid"></div>
+    </section>
+  </main>
+
+  <!-- تذييل التطبيق (بدون أي زر دخول مرئي للعامة) -->
+  <footer class="app-footer" id="appFooterSecret">
+    حلقات مسجد الفجير - سيئون - حي القرن • جميع المواد محفوظة ومتاحة للنفع العام
+  </footer>
+
+  <!-- مشغل الصوت السفلي -->
+  <div class="sticky-audio-player hidden" id="stickyAudioBar">
+    <div class="sticky-player-inner">
+      <div style="min-width:180px;">
+        <div id="playerTitle" style="font-weight:800;font-size:0.94rem;">...</div>
+        <div id="playerSpeaker" style="font-size:0.78rem;color:var(--text-muted);">...</div>
+      </div>
+      <audio id="mainAudioElement" controls style="flex:1;min-width:220px;height:38px;"></audio>
+      <div class="item-actions">
+        <select id="audioSpeedSelect" class="form-control" style="padding:4px 8px;"
+          onchange="window.App.setAudioSpeed(this.value)">
+          <option value="1">1x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2x</option>
+        </select>
+        <button class="btn btn-outline" type="button" onclick="window.App.closeAudioPlayer()">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة عرض الفيديو أو الصورة -->
+  <div class="modal-backdrop hidden" id="mediaPreviewModal"
+    onclick="if(event.target===this) window.App.closePreviewModal()">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="modal-head">
+        <h3 id="previewModalTitle">معاينة</h3>
+        <button class="btn btn-outline" type="button" onclick="window.App.closePreviewModal()">إغلاق ✕</button>
+      </div>
+      <div id="previewModalBody"></div>
+    </div>
+  </div>
+
+  <!-- نافذة تسجيل الدخول المخفية ولوحة التحكم (لا تظهر للمستخدم العادي) -->
+  <div class="modal-backdrop hidden" id="adminModal" onclick="if(event.target===this) window.App.closeAdminModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🛡️ بوابة إدارة التطبيق (المدير والمشرفون)</h3>
+        <button class="btn btn-outline" type="button" onclick="window.App.closeAdminModal()">إغلاق ✕</button>
+      </div>
+
+      <!-- شاشة تسجيل الدخول بحساب Google -->
+      <div id="adminLoginView">
+        <p style="margin-bottom:14px;color:var(--text-muted);">
+          هذه البوابة مخصصة للمدير الرئيسي والمشرفين المضافين من قِبله فقط. سجّل الدخول بحساب Google المعتمد؛ إذا كان
+          مسموحاً لك ستفتح لوحة التحكم، وإذا لم يكن مسموحاً لك فلن تفتح.
+        </p>
+
+        <div id="adminLoginError" class="hidden"
+          style="background:rgba(180,35,24,0.12);border:1px solid var(--danger);color:var(--danger);padding:10px 14px;border-radius:12px;margin-bottom:12px;font-weight:700;">
+        </div>
+
+        <div id="googleBtnContainer" style="margin:14px 0;display:flex;justify-content:center;"></div>
+
+        <div id="supabaseOAuthBox" class="hidden" style="text-align:center;margin:14px 0;">
+          <button class="btn btn-primary" type="button" onclick="window.App.signInWithSupabaseGoogle()">
+            🔐 تسجيل الدخول عبر Google
+          </button>
+        </div>
+
+        <div id="demoAdminLoginBox"
+          style="background:var(--surface-alt);border:1px solid var(--border);padding:14px;border-radius:14px;margin-top:12px;">
+          <div style="font-weight:800;margin-bottom:8px;">وضع المعاينة المحلية (قبل ربط مفاتيح Google/Supabase):</div>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;">
+            أدخل بريد Google الخاص بالمدير الرئيسي أو مشرف مضاف لاختبار الصلاحيات ولوحة التحكم محلياً:
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="email" id="demoLoginEmail" class="form-control" style="flex:1;"
+              placeholder="example@gmail.com" />
+            <button class="btn btn-primary" type="button" onclick="window.App.demoLogin()">دخول تجريبي</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- لوحة التحكم الفعلية بعد التحقق من الصلاحية -->
+      <div id="adminDashboardView" class="hidden">
+        <div
+          style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;background:var(--primary-soft);padding:10px 14px;border-radius:12px;">
+          <div>
+            <strong id="loggedAdminName">...</strong>
+            <span id="loggedAdminRole" style="font-size:0.82rem;color:var(--primary);margin-right:8px;"></span>
+          </div>
+          <div class="item-actions">
+            <a class="btn btn-outline" href="./admin.html" style="text-decoration:none;">↗️ فتح بصفحة كاملة</a>
+            <button class="btn btn-danger" type="button" onclick="window.App.logoutAdmin()">تسجيل الخروج</button>
+          </div>
+        </div>
+
+        <!-- إحصائيات التطبيق -->
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-num" id="statUsersCount">1</div>
+            <div class="item-meta">مستخدمو التطبيق</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statTotalMedia">0</div>
+            <div class="item-meta">إجمالي المنشورات</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statAdminsCount">1</div>
+            <div class="item-meta">عدد المشرفين</div>
+          </div>
+        </div>
+
+        <div class="admin-tabs">
+          <button class="admin-tab active" data-tab="content" onclick="window.App.switchAdminTab('content')">📤 إدارة
+            المحتوى</button>
+          <button class="admin-tab" data-tab="prayers" onclick="window.App.switchAdminTab('prayers')">🕌 الأذان
+            والإقامة</button>
+          <button class="admin-tab" data-tab="staff" onclick="window.App.switchAdminTab('staff')">🎙️ المؤذنون
+            والمقيمون</button>
+          <button class="admin-tab" data-tab="admins" id="tabBtnAdmins" onclick="window.App.switchAdminTab('admins')">👥
+            إدارة المشرفين</button>
+        </div>
+
+        <!-- تبويب إدارة المحتوى -->
+        <div id="admin-tab-content">
+          <form id="mediaForm" onsubmit="window.App.saveMediaItem(event)"
+            style="background:var(--surface-alt);padding:14px;border-radius:14px;border:1px solid var(--border);margin-bottom:16px;">
+            <h4 id="mediaFormHeading" style="margin-bottom:10px;">إضافة محتوى جديد (يُحفظ دائماً لجميع المستخدمين)</h4>
+            <input type="hidden" id="editMediaId" />
+            <div class="form-group">
+              <label>القسم</label>
+              <select id="mediaCategory" class="form-control" onchange="window.App.updateFileAcceptHint()">
+                <option value="audio_lectures">محاضرات صوتية (من الموسيقى/الصوتيات)</option>
+                <option value="video_lectures">محاضرات فيديو (من المعرض/اللابتوب)</option>
+                <option value="activity_videos">فيديو إلى نشاط (من المعرض/اللابتوب)</option>
+                <option value="activity_photos">صور إلى نشاط (من المعرض/اللابتوب)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>العنوان</label>
+              <input type="text" id="mediaTitle" class="form-control" required
+                placeholder="مثال: درس تفسير سورة الفجر" />
+            </div>
+            <div class="form-group">
+              <label>الشيخ / المنظم / الوصف المختصر</label>
+              <input type="text" id="mediaSpeaker" class="form-control" placeholder="مثال: الشيخ ... - مسجد الفجير" />
+            </div>
+            <div class="form-group">
+              <label id="mediaFileLabel">اختر ملفاً من المعرض أو الموسيقى (الجوال / اللابتوب)</label>
+              <input type="file" id="mediaFileInput" class="form-control" accept="audio/*" />
+            </div>
+            <div class="form-group">
+              <label>أو أدخل رابط مباشر للملف (اختياري)</label>
+              <input type="url" id="mediaDirectUrl" class="form-control" placeholder="https://..." />
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-primary" type="submit" id="saveMediaBtn">💾 حفظ ونشر للجميع</button>
+              <button class="btn btn-outline hidden" type="button" id="cancelEditMediaBtn"
+                onclick="window.App.resetMediaForm()">إلغاء التعديل</button>
+            </div>
+          </form>
+
+          <h4>المحتوى المنشور حالياً (تعديل / حذف)</h4>
+          <div id="adminMediaList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+        </div>
+
+        <!-- تبويب الأذان والإقامة -->
+        <div id="admin-tab-prayers" class="hidden">
+          <p class="item-meta" style="margin-bottom:12px;">
+            عدّل وقت الأذان (فارق دقائق أو وقت ثابت) ووقت الإقامة واختر المؤذن والمقيم لكل صلاة من الصلوات الخمس:
+          </p>
+          <div id="adminPrayersFormList" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+
+        <!-- تبويب المؤذنين والمقيمين -->
+        <div id="admin-tab-staff" class="hidden">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
+            <div style="background:var(--surface-alt);padding:14px;border-radius:14px;border:1px solid var(--border);">
+              <h4 style="margin-bottom:8px;">إدارة المؤذنين (إضافة / حذف)</h4>
+              <div style="display:flex;gap:6px;margin-bottom:10px;">
+                <input type="text" id="newMuezzinName" class="form-control" style="flex:1;" placeholder="اسم المؤذن" />
+                <button class="btn btn-primary" type="button" onclick="window.App.addStaff('muezzin')">إضافة</button>
+              </div>
+              <div id="muezzinList"></div>
+            </div>
+            <div style="background:var(--surface-alt);padding:14px;border-radius:14px;border:1px solid var(--border);">
+              <h4 style="margin-bottom:8px;">إدارة المقيمين (إضافة / حذف)</h4>
+              <div style="display:flex;gap:6px;margin-bottom:10px;">
+                <input type="text" id="newIqamahName" class="form-control" style="flex:1;" placeholder="اسم المقيم" />
+                <button class="btn btn-primary" type="button" onclick="window.App.addStaff('iqamah')">إضافة</button>
+              </div>
+              <div id="iqamahList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تبويب إدارة المشرفين (للمدير الرئيسي) -->
+        <div id="admin-tab-admins" class="hidden">
+          <div
+            style="background:var(--surface-alt);padding:14px;border-radius:14px;border:1px solid var(--border);margin-bottom:14px;">
+            <h4 style="margin-bottom:10px;">إضافة مشرف جديد وتحديد صلاحياته</h4>
+            <div class="form-group">
+              <label>بريد Google للمشرف</label>
+              <input type="email" id="newAdminEmail" class="form-control" placeholder="moderator@gmail.com" />
+            </div>
+            <div class="form-group">
+              <label>الاسم</label>
+              <input type="text" id="newAdminName" class="form-control" placeholder="اسم المشرف" />
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;">
+              <label><input type="checkbox" id="permAdd" checked /> إضافة محتوى</label>
+              <label><input type="checkbox" id="permEdit" checked /> تعديل محتوى</label>
+              <label><input type="checkbox" id="permDelete" checked /> حذف محتوى</label>
+              <label><input type="checkbox" id="permPrayers" /> تعديل الأذان والإقامة</label>
+              <label><input type="checkbox" id="permStaff" /> إدارة المؤذنين والمقيمين</label>
+            </div>
+            <button class="btn btn-primary" type="button" onclick="window.App.addSubAdmin()">➕ إضافة مشرف</button>
+          </div>
+
+          <h4>قائمة المشرفين الحاليين</h4>
+          <div id="adminsList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toastBox"></div>
+</body>
+
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F5132" />
+  <title>لوحة التحكم - حلقات مسجد الفجير - سيئون - حي القرن</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://accounts.google.com/gsi/client"></script>
+  <script defer src="./config.js"></script>
+  <script defer src="./data/seiyun-jaidi.js"></script>
+  <script defer src="./admin.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" style="cursor:default;">
+        <div class="brand-icon" aria-hidden="true">🛡️</div>
+        <div>
+          <div class="brand-title">لوحة التحكم - حلقات مسجد الفجير</div>
+          <div class="brand-subtitle">سيئون - حي القرن • إدارة المحتوى والمشرفين والمواقيت</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a class="icon-btn" href="./index.html" style="text-decoration:none;">👁️ عرض التطبيق</a>
+        <button class="icon-btn" id="adminThemeBtn" type="button">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- شاشة تسجيل الدخول -->
+    <section id="loginPanel" class="calendar-card" style="max-width:560px;margin:24px auto;">
+      <h2 style="color:var(--primary);margin-bottom:8px;">🔐 تسجيل الدخول إلى لوحة التحكم</h2>
+      <p class="item-meta" style="margin-bottom:16px;">
+        سجّل الدخول بحساب <strong>Google (Gmail)</strong> الخاص بالمدير الرئيسي أو أحد المشرفين المعتمدين؛ إذا كان مسموحاً لك ستفتح لوحة التحكم، وإذا لم يكن مسموحاً لك فلن تفتح.
+      </p>
+
+      <div id="adminPageError" class="hidden" style="background:rgba(180,35,24,0.12);border:1px solid var(--danger);color:var(--danger);padding:10px 14px;border-radius:12px;margin-bottom:12px;font-weight:700;"></div>
+
+      <div id="googleSignInDiv" style="display:flex;justify-content:center;margin:16px 0;"></div>
+
+      <div id="supabaseGoogleBox" class="hidden" style="text-align:center;margin:14px 0;">
+        <button class="btn btn-primary" type="button" onclick="window.AdminPortal.signInSupabaseGoogle()">
+          تسجيل الدخول عبر حساب Google
+        </button>
+      </div>
+
+      <div id="localTestLoginBox" style="background:var(--surface-alt);border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:16px;">
+        <div style="font-weight:800;margin-bottom:6px;">الدخول التجريبي (قبل ربط مفاتيح Google/Supabase):</div>
+        <p class="item-meta" style="margin-bottom:10px;">
+          أدخل بريد Gmail المعتمد للمدير الرئيسي أو المشرف المضاف:
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="email" id="loginEmailInput" class="form-control" style="flex:1;" placeholder="example@gmail.com" />
+          <button class="btn btn-primary" type="button" onclick="window.AdminPortal.loginWithEmailDemo()">دخول للوحة التحكم</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- لوحة التحكم الكاملة -->
+    <section id="dashboardPanel" class="hidden">
+      <div class="home-hero" style="margin-bottom:18px;">
+        <div>
+          <h2 id="welcomeAdminTitle">مرحباً بك في لوحة التحكم</h2>
+          <p id="welcomeAdminMeta">الصلاحية: ...</p>
+        </div>
+        <button class="btn btn-danger" type="button" onclick="window.AdminPortal.logout()">تسجيل الخروج</button>
+      </div>
+
+      <!-- إحصائيات -->
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-num" id="stUsers">1</div>
+          <div class="item-meta">مستخدمو التطبيق</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stAudio">0</div>
+          <div class="item-meta">محاضرات صوتية</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stVideo">0</div>
+          <div class="item-meta">فيديوهات (محاضرات + أنشطة)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stPhotos">0</div>
+          <div class="item-meta">صور الأنشطة</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stAdmins">1</div>
+          <div class="item-meta">المشرفون</div>
+        </div>
+      </div>
+
+      <!-- تبويبات التحكم -->
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="publish" onclick="window.AdminPortal.switchTab('publish')">📤 إرسال وتعديل وحذف المحتوى</button>
+        <button class="admin-tab" data-tab="admins" id="tabAdminsBtn" onclick="window.AdminPortal.switchTab('admins')">👥 إضافة وحذف مشرف</button>
+        <button class="admin-tab" data-tab="prayers" onclick="window.AdminPortal.switchTab('prayers')">🕌 الأذان والإقامة</button>
+        <button class="admin-tab" data-tab="staff" onclick="window.AdminPortal.switchTab('staff')">🎙️ المؤذنون والمقيمون</button>
+      </div>
+
+      <!-- 1. تبويب إرسال وتعديل وحذف المحتوى -->
+      <div id="tab-publish" class="calendar-card">
+        <form id="publishForm" onsubmit="window.AdminPortal.saveMedia(event)" style="background:var(--surface-alt);padding:16px;border-radius:16px;border:1px solid var(--border);margin-bottom:20px;">
+          <h3 id="formHeading" style="margin-bottom:12px;color:var(--primary);">➕ إرسال محتوى جديد (فيديو / صوت / صورة)</h3>
+          <input type="hidden" id="editItemId" />
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+            <div class="form-group">
+              <label>اختر القسم</label>
+              <select id="itemCategory" class="form-control" onchange="window.AdminPortal.updateUploadAccept()">
+                <option value="audio_lectures">🎧 محاضرات صوتية</option>
+                <option value="video_lectures">🎬 محاضرات فيديو</option>
+                <option value="activity_videos">📹 فيديو إلى نشاط</option>
+                <option value="activity_photos">🖼️ صور إلى نشاط</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>العنوان</label>
+              <input type="text" id="itemTitle" class="form-control" required placeholder="مثال: محاضرة فضل العلم" />
+            </div>
+            <div class="form-group">
+              <label>اسم الشيخ / الوصف المختصر</label>
+              <input type="text" id="itemSpeaker" class="form-control" placeholder="مسجد الفجير - سيئون" />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:6px;">
+            <div class="form-group">
+              <label id="fileInputLabel">رفع ملف من الموسيقى / ملفات الصوت</label>
+              <input type="file" id="itemFile" class="form-control" accept="audio/*" />
+            </div>
+            <div class="form-group">
+              <label>أو رابط مباشر للملف (اختياري)</label>
+              <input type="url" id="itemUrl" class="form-control" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="item-actions" style="margin-top:10px;">
+            <button class="btn btn-primary" type="submit" id="submitMediaBtn">💾 حفظ ونشر للجميع</button>
+            <button class="btn btn-outline hidden" type="button" id="cancelEditBtn" onclick="window.AdminPortal.resetForm()">إلغاء التعديل</button>
+          </div>
+        </form>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h3>📋 المحتوى المنشور (تعديل أو حذف)</h3>
+          <input type="search" id="filterMediaInput" class="search-input" placeholder="بحث في المنشورات..." oninput="window.AdminPortal.renderMediaTable()" />
+        </div>
+        <div id="publishedList" class="audio-list"></div>
+      </div>
+
+      <!-- 2. تبويب إضافة وحذف المشرفين -->
+      <div id="tab-admins" class="calendar-card hidden">
+        <div style="background:var(--surface-alt);padding:16px;border-radius:16px;border:1px solid var(--border);margin-bottom:18px;">
+          <h3 style="margin-bottom:10px;color:var(--primary);">➕ إضافة مشرف جديد عبر حساب Google (Gmail)</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+            <div class="form-group">
+              <label>بريد Google للمشرف</label>
+              <input type="email" id="subAdminEmail" class="form-control" placeholder="admin2@gmail.com" />
+            </div>
+            <div class="form-group">
+              <label>اسم المشرف</label>
+              <input type="text" id="subAdminName" class="form-control" placeholder="اسم المشرف" />
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;margin:10px 0;">
+            <label><input type="checkbox" id="pAdd" checked /> إضافة محتوى</label>
+            <label><input type="checkbox" id="pEdit" checked /> تعديل محتوى</label>
+            <label><input type="checkbox" id="pDelete" checked /> حذف محتوى</label>
+            <label><input type="checkbox" id="pPrayers" /> تعديل الأذان والإقامة</label>
+            <label><input type="checkbox" id="pStaff" /> إدارة المؤذنين والمقيمين</label>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="window.AdminPortal.addAdmin()">إضافة المشرف</button>
+        </div>
+
+        <h3 style="margin-bottom:10px;">قائمة المشرفين الحاليين</h3>
+        <div id="subAdminsList" class="audio-list"></div>
+      </div>
+
+      <!-- 3. تبويب الأذان والإقامة -->
+      <div id="tab-prayers" class="calendar-card hidden">
+        <h3 style="margin-bottom:12px;color:var(--primary);">🕌 تعديل أوقات الأذان والإقامة (سيئون - جدول الجعيدي)</h3>
+        <div id="prayersEditorList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+
+      <!-- 4. تبويب المؤذنين والمقيمين -->
+      <div id="tab-staff" class="calendar-card hidden">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+          <div style="background:var(--surface-alt);padding:14px;border-radius:14px;border:1px solid var(--border);">
+            <h4 style="margin-bottom:8px;">إضافة وحذف المؤذنين</h4>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <input type="text" id="muezzinInput" class="form-control" style="flex:1;" placeholder="اسم المؤذن" />
+              <button class="btn btn-primary" type="button" onclick="window.AdminPortal.addStaff('muezzin')">إضافة</button>
+            </div>
+            <div id="muezzinItems"></div>
+          </div>
+          <div style="background:var(--surface-alt);padding:14px;border-radius:14px;border:1px solid var(--border);">
+            <h4 style="margin-bottom:8px;">إضافة وحذف المقيمين</h4>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <input type="text" id="iqamahInput" class="form-control" style="flex:1;" placeholder="اسم المقيم" />
+              <button class="btn btn-primary" type="button" onclick="window.AdminPortal.addStaff('iqamah')">إضافة</button>
+            </div>
+            <div id="iqamahItems"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast hidden" id="adminToast"></div>
+</body>
+</html>
